@@ -609,3 +609,35 @@ li .skchip{display:inline-flex;min-height:0;padding:1px 8px;font-size:13px}
 .lvtag{margin:6px 0 8px;font-size:13px;line-height:1.6}
 .lvtag b{color:#f3dc8f}
 .lvtag span{font-size:12px;color:var(--sub,#a3aec5)}
+/* ===== スマホで練習画面・スキル画面が長くならないように（v0.29.0） ===== */
+/* 練習の一覧：上の練習場所を低く、説明を1行に、分類ボタンを4列に */
+.scene.compact{height:190px}
+.scene.compact .scene-char{height:128px}
+.pwrap{padding-top:8px}
+.plegend{margin:0 0 8px;font-size:11px;line-height:1.5}
+.pwrap .gtabs,.sgtabs{gap:5px;margin-bottom:10px}
+.sgtabs{grid-template-columns:repeat(4,1fr)}
+.pwrap .gtab,.sgtabs .gtab{min-height:34px;padding:4px 4px;font-size:11.5px;border-radius:10px;letter-spacing:0}
+.pwrap .mlist{gap:8px}
+.pwrap .mthumb{width:84px}
+.pwrap .mitem{padding:6px;gap:10px}
+/* 練習のページ：時間ボタンは1段、記録は入力と自己ベストを横に並べる */
+.pdetail{padding-top:10px}
+.pdetail .card{padding:12px 14px;margin-bottom:10px}
+.mincard h3{display:flex;align-items:baseline;justify-content:space-between}
+.minval{font-size:26px;color:var(--gold2);font-weight:900}
+.mincard .minbtns{grid-template-columns:repeat(8,1fr);gap:4px;margin-top:6px}
+.mincard .minbtn{min-height:40px;font-size:14px;padding:0;border-radius:9px;line-height:1}
+.mincard .minbtn small{display:block;font-size:9px;font-weight:700;opacity:.8;margin-top:2px}
+.recrow{display:flex;gap:10px;align-items:center}
+.recrow input{flex:1;min-width:0;font-size:20px;padding:8px}
+.recrow p{margin:0;font-size:12px;line-height:1.4;text-align:center;flex:none}
+.reccard .lvgoal{font-size:12px}
+.reccard .hint{margin-top:8px;padding:6px 10px;font-size:12px}
+.gainrow{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line)}
+/* 「記録する」は画面の下（メニューの上）にいつも見えるように */
+.savebar{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;margin:4px -16px 0;padding:10px 16px;background:linear-gradient(180deg,rgba(5,7,13,0),rgba(5,7,13,.92) 30%)}
+.savebar .btn{margin:0;padding:8px 6px;font-size:16px;line-height:1.25;min-height:52px}
+.savebar .timerbtn{flex:0 0 34%;width:auto;margin:0;font-size:14px;letter-spacing:0}
+.savebar .timerbtn small{display:block;font-size:11px}
+.savebar .btn.gold{flex:1}

@@ -428,7 +428,7 @@ function dressed(s,over){
 }
 
 /* ===== アプリ内ダイアログ（ブラウザ標準の alert/confirm は使わない） ===== */
-const APP_VERSION='0.28.3';
+const APP_VERSION='0.29.0';
 function closeOv(){document.getElementById('ov').classList.remove('show')}
 function dialog({icon='',title,msg='',ok='OK',cancel=null,danger=false}){
   return new Promise(res=>{
@@ -1060,7 +1060,8 @@ function render(){
   if(tab==='home'){const pr=document.getElementById('pread');if(pr)pr.onclick=()=>{const g=S.pmsg.gift||0;S.pmsg.read=true;if(g)S.coin=(S.coin||0)+g;save();render();if(g)dialog({icon:'🪙',title:`コイン +${g}`,msg:'おうちの人からのごほうび！'})}}
   if(tab==='log')app.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{calOff=Math.min(0,calOff+ +b.dataset.cal);const y=window.scrollY;render();window.scrollTo(0,y)});
   if(tab==='practice')bindPractice();
-  if(tab==='skill'){app.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{S.eq=b.dataset.eq;save();render()});
+  if(tab==='skill'){app.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{sgrp=b.dataset.sg;const y=window.scrollY;render();window.scrollTo(0,y)});
+    app.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{S.eq=b.dataset.eq;save();render()});
     app.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>{const j=JOBS.find(x=>x.id===b.dataset.job);if((S.job||'none')===j.id)return;dialog({icon:'⚽',title:`「${j.name}」に転職する？`,msg:'職業に合った能力が伸びやすくなるよ。いつでも転職し直せます。',ok:'転職する',cancel:'やめる'}).then(y=>{if(y){S.job=j.id;save();render()}})})}
   if(tab==='home'){const r=document.getElementById('rest');if(r)r.onclick=doRest;
     app.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>allot(b.dataset.bp))}
@@ -1221,9 +1222,9 @@ function roomInfo(){
   dialog({icon:'🏠',title:ROOMS[i].name,msg:`トロフィー ${X.trophies.length}個・メダル ${X.medals.length}個・ボール ${X.balls.length}個・スパイク ${X.boots.length}足<br><br>トロフィーはライバルに勝ったり、練習日数を重ねるともらえるよ。メダルは同じ練習を続けて「ゴールド」以上になると飾れるよ。${nx?`<br><br>Lv.${STAGES[i+1].lv}で「${nx.name}」に引っこし！ もっとたくさん飾れるようになるよ。`:'<br><br>最高の部屋だ！'}`});
 }
 /* 練習画面の上：今の練習場所に大きなマイキャラ */
-function stageScene(s){
+function stageScene(s,compact){   // compact：練習の一覧用の低い版（スマホで一覧が早く見えるように）
   const L=lv(s.xp).L, i=stageOf(L), st=STAGES[i], nx=STAGES[i+1], c=dressed(s);
-  return `<div class="scene s${i}" style="background-image:${stageImg(i)},${st.bg}">
+  return `<div class="scene s${i}${compact?' compact':''}" style="background-image:${stageImg(i)},${st.bg}">
     <div class="scene-place">📍 ${st.name}</div>
     <div class="scene-char">${charView(c,L,i)}</div>
     <div class="scene-foot"><b>Lv.${L}</b> ${rankTag(L)}<span>${nx?`次は「${nx.name}」Lv.${nx.lv}`:'最高の舞台！'}</span></div>
@@ -1475,38 +1476,41 @@ function quizEnd(){
 }
 function practiceView(){
   const m=menuOf(draft.menu), boost=boostStats();
-  if(!m) return `${isPast(draft.date)?'':stageScene(S)}<div class="wrap">
-    ${pastBar()}    <h2 style="margin:8px 0 4px">何を練習した？</h2>
-    <p class="sub" style="margin:0 0 12px">👍＝今のキミにおすすめ（今の練習場所は★${recStar()}が目安）　🌱＝今の年齢で伸びやすい練習（経験×1.5）　★＝むずかしさ</p>
+  if(!m) return `${isPast(draft.date)?'':stageScene(S,true)}<div class="wrap pwrap">
+    ${pastBar()}    <h2 style="margin:4px 0 2px">何を練習した？</h2>
+    <p class="sub plegend">👍おすすめ（今は★${recStar()}が目安）　🌱伸びやすい（経験×1.5）　★むずかしさ</p>
     <div class="gtabs">${GRPS.map(g=>`<button class="gtab ${g.id===pgrp?'on':''}" data-g="${g.id}"><span>${g.ic}</span><b>${g.name.replace(/・/g,"・<wbr>")}</b></button>`).join('')}</div>
     <div class="mlist">${SPORT.menus.filter(x=>x.grp===pgrp&&!x.hide).map(x=>`<button class="mitem" data-m="${x.id}"><div class="mthumb">${diag(x.d)}</div>
       <div class="minfo"><b>${x.name}</b>${stars(x.lv)}${medalTag(mastery(S,x.id),1)}<span class="sub">${Object.keys(x.gain).slice(0,2).map(statName).join('・')}</span>${x.pair?'<span class="pairtag">👪 親と2人</span>':''}${isRec(x)?'<span class="rectag">👍 おすすめ</span>':''}</div>
       ${boost.includes(Object.keys(x.gain)[0])?'<em class="nobi">🌱</em>':''}</button>`).join('')}</div>
   </div>`;
-  return `<div class="wrap">
-    ${pastBar()}<button class="chip mini" id="mback" style="margin:4px 0 12px">‹ メニュー一覧</button>
+  const masteryCard=(()=>{const Q=mastery(S,m.id);return `<div class="card mastcard"><h3>熟練度 ${medalTag(Q)||'<span class="sub">まだ練習していない</span>'}</h3><p class="sub" style="margin:6px 0 0">この練習をした回数：<b style="color:var(--ink)">${Q.n}回</b>${Q.next?`　次のメダルまで あと${Q.next-Q.n}回`:'　最高ランク！'}</p>${SKILLS.filter(k=>k.need&&k.need[0]===m.id&&!(S.skills||[]).includes(k.name)).map(k=>`<p class="sub" style="margin:4px 0 0">${SKILL_TIER[k.tier].ic} あと${Math.max(0,k.need[1]-Q.n)}回で「${k.name}」を習得できるかも</p>`).join('')}
+      <p class="gainrow"><span class="sub">上がる能力</span>　${Object.entries(m.gain).map(([id,w])=>`${statName(id)}<b class="gmark">${w>=1?'◎':w>=.4?'○':'△'}</b>`).join('　')}${boost.includes(Object.keys(m.gain)[0])?'　<span class="nobitag">🌱 のびどき</span>':''}</p></div>`})();
+  // スマホで長くならないように：図解・やり方 → 練習時間 → 記録 → 熟練度と上がる能力。「記録する」は画面の下に固定（.savebar）
+  return `<div class="wrap pdetail">
+    ${pastBar()}<button class="chip mini" id="mback" style="margin:0 0 8px">‹ メニュー一覧</button>
     <div class="mdetail"><div class="mbig">${diag(m.d,null,true)}</div>
-      <h2 style="margin:14px 0 6px">${m.name} ${stars(m.lv)}</h2>
+      <h2 style="margin:10px 0 4px">${m.name} ${stars(m.lv)}</h2>
       ${m.pair?'<p class="pairtag big">👪 家族と2人でやる練習</p>':''}
       <ol class="how">${m.how.map(h=>`<li>${h}</li>`).join('')}</ol>
       <p class="safe">⚠ 平らで安全な場所で。痛いところがあるときは、すぐにやめて休もう</p>
       <div class="legend"><span><i style="background:#ffd84a"></i>ボールの動き</span><span><i style="background:#eaf2ff"></i>人の動き</span><span><i style="background:#ff8a00"></i>コーン</span></div>
     </div>
-    ${(()=>{const Q=mastery(S,m.id);return `<div class="card mastcard"><h3>熟練度 ${medalTag(Q)||'<span class="sub">まだ練習していない</span>'}</h3><p class="sub" style="margin:6px 0 0">この練習をした回数：<b style="color:var(--ink)">${Q.n}回</b>${Q.next?`　次のメダルまで あと${Q.next-Q.n}回`:'　最高ランク！'}</p>${SKILLS.filter(k=>k.need&&k.need[0]===m.id&&!(S.skills||[]).includes(k.name)).map(k=>`<p class="sub" style="margin:4px 0 0">${SKILL_TIER[k.tier].ic} あと${Math.max(0,k.need[1]-Q.n)}回で「${k.name}」を習得できるかも</p>`).join('')}</div>`})()}
-    <div class="card"><h3>上がる能力</h3><p style="margin:6px 0 0">${Object.entries(m.gain).map(([id,w])=>`${statName(id)}<b class="gmark">${w>=1?'◎':w>=.4?'○':'△'}</b>`).join('　')}${boost.includes(Object.keys(m.gain)[0])?'　<span class="nobitag">🌱 のびどき</span>':''}</p></div>
-    ${m.quiz?quizCard(m):`
-    <div class="card"><h3>練習時間</h3>
-      <div class="big"><span id="minv">${draft.min}</span> 分</div>
-      <div class="minbtns">${MIN_CHOICES.map(v=>`<button class="minbtn ${v===draft.min?'on':''}" data-min="${v}">${v}分</button>`).join('')}</div>
+    ${m.quiz?masteryCard+quizCard(m):`
+    <div class="card mincard"><h3>練習時間 <b class="minval"><span id="minv">${draft.min}</span>分</b></h3>
+      <div class="minbtns">${MIN_CHOICES.map(v=>`<button class="minbtn ${v===draft.min?'on':''}" data-min="${v}">${v}<small>分</small></button>`).join('')}</div>
     </div>
-    ${m.rec?`<div class="card"><h3>記録（わかれば）</h3><p class="sub" style="margin:4px 0 8px">${m.rec}（${m.unit}）</p>
-      <input type="number" id="rec" inputmode="decimal" step="${m.dec?'0.1':'1'}" min="0" ${m.max?`max="${m.max}"`:''} value="${esc(draft.rec)}" placeholder="—">
-      <p class="sub" style="margin:8px 0 0">今の自己ベスト：<b>${S.best[m.id]!=null?S.best[m.id]+m.unit:'まだなし'}</b></p>
+    ${m.rec?`<div class="card reccard"><h3>記録（わかれば）</h3><p class="sub" style="margin:2px 0 6px">${m.rec}（${m.unit}）</p>
+      <div class="recrow"><input type="number" id="rec" inputmode="decimal" step="${m.dec?'0.1':'1'}" min="0" ${m.max?`max="${m.max}"`:''} value="${esc(draft.rec)}" placeholder="—">
+      <p class="sub">今の自己ベスト<br><b>${S.best[m.id]!=null?S.best[m.id]+m.unit:'まだなし'}</b></p></div>
       ${(()=>{const g=lvGoal(m);return g==null?'':`<div class="lvgoal ${goalDone(m)?'done':''}">🎯 今のレベルの目標：<b>${g}${m.unit}</b>${m.lower?'以内':'以上'}${goalDone(m)?'　✅ 達成ずみ':'　（はじめて達成すると +30 EXP）'}<br><small>練習場所「${STAGES[lvIdx()].name}」の目標。場所がレベルアップすると目標も上がるよ</small></div>`})()}
       <div class="hint">自己ベストを更新するとボーナス +30 EXP</div></div>`:''}
     ${draft.timed?`<div class="card timedone">⏱ タイマーで <b>${draft.min}分</b> 練習したよ！ 記録があれば入れて「記録する」を押そう</div>`:''}
-    ${isPast(draft.date)?'':`<button class="btn ghost timerbtn" id="tstart">⏱ タイマーで練習する（${draft.min}分）</button>`}
-    ${m.id==='note'?`<button class="btn gold" id="savenote">📓 ノートを書いて記録　<span id="xpv">+${calcXP()}</span> EXP</button>`:`<button class="btn gold" id="save">記録する　<span id="xpv">+${calcXP()}</span> EXP</button>`}`}
+    ${masteryCard}
+    <div class="savebar">
+    ${isPast(draft.date)?'':`<button class="btn ghost timerbtn" id="tstart">⏱ タイマー<small>（<span id="tmin">${draft.min}</span>分）</small></button>`}
+    ${m.id==='note'?`<button class="btn gold" id="savenote">📓 ノートを書いて記録　<span id="xpv">+${calcXP()}</span> EXP</button>`:`<button class="btn gold" id="save">記録する　<span id="xpv">+${calcXP()}</span> EXP</button>`}
+    </div>`}
   </div>`;
 }
 /* ===== 前の日の記入：きろくのカレンダーで日付を押して、その日の練習やノートを入れる =====
@@ -1583,7 +1587,7 @@ function bindPractice(){
   document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{pgrp=b.dataset.g;const y=window.scrollY;render();window.scrollTo(0,y)});
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{draft.menu=b.dataset.m;draft.rec='';render()});
   const bk=document.getElementById('mback'); if(bk) bk.onclick=()=>{draft.menu=null;render()};
-  document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{draft.min=+b.dataset.min;document.getElementById('minv').textContent=draft.min;document.getElementById('xpv').textContent='+'+calcXP();document.querySelectorAll('[data-min]').forEach(x=>x.classList.toggle('on',x===b))});
+  document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{draft.min=+b.dataset.min;document.getElementById('minv').textContent=draft.min;const tm=document.getElementById('tmin');if(tm)tm.textContent=draft.min;document.getElementById('xpv').textContent='+'+calcXP();document.querySelectorAll('[data-min]').forEach(x=>x.classList.toggle('on',x===b))});
   const rc=document.getElementById('rec');
   if(rc)rc.oninput=e=>{draft.rec=e.target.value};
   const sv=document.getElementById('save');
@@ -1835,29 +1839,32 @@ function statusView(){
       <p class="sub" style="margin:4px 0 0;line-height:1.9">${[['G・F',0],['E・D',1],['C',2],['B',3],['A',4],['S',5]].map(([g,i])=>`<span class="medal ${MEDALS[i].k} sm">${MEDALS[i].name}</span> ${g}`).join('　')}</p></div>
   </div>`;
 }
+/* スキル画面：職業・スキル・カード・称号を、上の切りかえボタンで1つずつ見せる（スマホで長くならないように） */
+const SGRPS=[{id:'job',ic:'⚽',name:'職業'},{id:'skill',ic:'✨',name:'スキル'},{id:'card',ic:'🃏',name:'カード'},{id:'title',ic:'🏅',name:'称号'}];
+let sgrp='skill';
 function titlesView(){
-  const got=S.titles.length, C=collection();
+  const got=S.titles.length, C=collection(), on=id=>sgrp===id;
   return `<div class="wrap">
     <div class="card collcard"><h3>📚 コレクション率</h3><div class="row" style="margin-top:6px"><div class="xpbar" style="flex:1;margin:0"><i style="width:${C.p}%"></i></div><b style="color:var(--gold2);font-size:20px">${C.p}%</b></div>
       <p class="sub" style="margin:6px 0 0">称号・スキル・カード・アイテム　${C.have} / ${C.all}</p></div>
-    <h2 style="margin:8px 0 4px">職業（転職）</h2>
+    <div class="gtabs sgtabs">${SGRPS.map(g=>`<button class="gtab ${on(g.id)?'on':''}" data-sg="${g.id}"><span>${g.ic}</span><b>${g.name}</b></button>`).join('')}</div>
+    ${on('job')?`<h2 style="margin:8px 0 4px">職業（転職）</h2>
     <p class="sub" style="margin:0 0 12px">職業に合った能力が伸びやすくなるよ（基本職×1.1・上級職×1.25）。上級職は条件を満たすと転職できる。</p>
     <div class="tlist">${JOBS.map(j=>{const ok=!j.ok||j.ok(S), on=(S.job||'none')===j.id;
       const grow=j.all?'すべての能力':j.stats.map(statName).join('・')||'特になし';
       return ok?`<button class="t ${on?'eq':''}" data-job="${j.id}" style="font:inherit;text-align:left;cursor:pointer;color:inherit"><span class="ic">${j.up?'👑':j.id==='none'?'🔰':'⚽'}</span><span><b>${j.name}${j.up?' <small class="upj">上級職</small>':''}</b><span class="sub">${on?'✔ 今の職業':'伸びやすい：'+grow}</span></span></button>`
-      :`<div class="t lock"><span class="ic">🔒</span><span><b>${j.name} <small class="upj">上級職</small></b><span class="sub">条件：${j.how}</span></span></div>`}).join('')}</div>
-
-    <h2 style="margin:20px 0 4px">個人技スキル</h2>
+      :`<div class="t lock"><span class="ic">🔒</span><span><b>${j.name} <small class="upj">上級職</small></b><span class="sub">条件：${j.how}</span></span></div>`}).join('')}</div>`:''}
+    ${on('skill')?`<h2 style="margin:8px 0 4px">個人技スキル</h2>
     <p class="sub" style="margin:0 0 10px">同じ練習を続けたり、能力を上げたりすると技を習得できるよ。${(S.skills||[]).length} / ${SKILLS.length}</p>
-    ${skillBoard()}
-    <h2 style="margin:20px 0 4px">成長カード</h2>
+    ${skillBoard()}`:''}
+    ${on('card')?`<h2 style="margin:8px 0 4px">成長カード</h2>
     <p class="sub" style="margin:0 0 12px">家の庭から満員のスタジアムまで。レベルが上がると次の練習場所へ。</p>
-    <div class="cgrid">${STAGES.map((r,i)=>cardView(S,r.lv,i,{mini:1,locked:lv(S.xp).L<r.lv})).join('')}</div>
-    <h2 style="margin:20px 0 4px">称号</h2>
+    <div class="cgrid">${STAGES.map((r,i)=>cardView(S,r.lv,i,{mini:1,locked:lv(S.xp).L<r.lv})).join('')}</div>`:''}
+    ${on('title')?`<h2 style="margin:8px 0 4px">称号</h2>
     <p class="sub" style="margin:0 0 12px">${got} / ${TITLES.length}  獲得。タップでカードに表示する称号を選べるよ。</p>
     <div class="tlist">${TITLES.map(t=>{const g=has(S,t.id);
       return g?`<button class="t ${S.eq===t.id?'eq':''}" data-eq="${t.id}" style="font:inherit;text-align:left;cursor:pointer;color:inherit"><span class="ic">${t.ic}</span><span><b>${t.name}</b><span class="sub">${S.eq===t.id?'✔ 表示中':t.how}</span></span></button>`
-      :`<div class="t lock"><span class="ic">🔒</span><span style="flex:1"><b>？？？</b><span class="sub">${t.how}</span>${TP[t.id]?`<span class="tprog"><i style="width:${Math.max(0,Math.min(100,TP[t.id](S)*100))}%"></i></span>`:''}</span></div>`}).join('')}</div>
+      :`<div class="t lock"><span class="ic">🔒</span><span style="flex:1"><b>？？？</b><span class="sub">${t.how}</span>${TP[t.id]?`<span class="tprog"><i style="width:${Math.max(0,Math.min(100,TP[t.id](S)*100))}%"></i></span>`:''}</span></div>`}).join('')}</div>`:''}
   </div>`;
 }
 
