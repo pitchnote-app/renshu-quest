@@ -428,7 +428,7 @@ function dressed(s,over){
 }
 
 /* ===== アプリ内ダイアログ（ブラウザ標準の alert/confirm は使わない） ===== */
-const APP_VERSION='0.29.0';
+const APP_VERSION='0.30.0';
 function closeOv(){document.getElementById('ov').classList.remove('show')}
 function dialog({icon='',title,msg='',ok='OK',cancel=null,danger=false}){
   return new Promise(res=>{
@@ -448,7 +448,7 @@ function parentGate(){
     const box=document.getElementById('ovbox');
     box.innerHTML=`<div class="star">🔐</div><h2 style="font-size:20px">保護者の方へ</h2><p class="sub" style="line-height:1.7">この先は保護者の方が操作してください。<br>次の答えを入力してください。</p>
       <p style="font-size:30px;font-weight:900;margin:8px 0">${a} × ${b} ＝ ？</p><input type="number" id="pgv" inputmode="numeric" style="margin-bottom:12px">
-      <button class="btn gold" id="pgok">確認</button><button class="btn ghost" id="pgno" style="margin-top:10px">やめる</button><p class="sub" id="pgmsg" style="color:#ff8a8a;min-height:1em"></p>`;
+      <button class="btn gold" id="pgok">確認</button><button class="btn ghost" id="pgno" style="margin-top:10px">やめる</button><p class="sub" id="pgmsg" style="color:#d33;min-height:1em"></p>`;
     document.getElementById('ov').classList.add('show');
     document.getElementById('pgok').onclick=()=>{if(+document.getElementById('pgv').value===a*b){closeOv();res(true);return}
       if(++miss>=3){closeOv();res(false);return}
@@ -1101,7 +1101,7 @@ function openNote(log,min=NOTE_MIN,date=today()){
   const box=document.getElementById('ovbox');
   box.innerHTML=`<div class="notebook"><h2 style="font-size:22px">📓 練習ノート</h2><p class="sub" style="margin:0 0 10px">${date.slice(5).replace('-','/')}　1つだけでもOK！</p>
     ${NOTE_F.map(([k,t,ph])=>`<label><b>${t}</b><textarea data-note="${k}" rows="2" maxlength="${NOTE_MAX}" placeholder="${ph}">${esc(v[k]||'')}</textarea></label>`).join('')}
-    <p class="sub" id="notemsg" style="color:#ff8a8a;min-height:1.4em;margin:4px 0"></p>
+    <p class="sub" id="notemsg" style="color:#d33;min-height:1.4em;margin:4px 0"></p>
     <button class="btn gold" id="noteok">${log?'保存する':`書いて記録する　+${min*2} EXP`}</button><button class="btn ghost" id="noteno" style="margin-top:10px">とじる</button></div>`;
   document.getElementById('ov').classList.add('show');
   box.querySelectorAll('[data-note]').forEach(t=>t.oninput=()=>{v[t.dataset.note]=t.value});
@@ -1957,7 +1957,7 @@ function bindShop(){
     box.innerHTML=`<div class="bigicon">${itemIcon(C.cat,it)}</div><h2 style="font-size:24px">${it.name}</h2><p class="sub">${ITEM_DESC[C.cat]}</p>
       ${own?`<p>もう持っているよ</p><button class="btn" id="ovgo">着せ替えで使う</button>`
         :coin>=it.price?`<button class="btn gold" id="ovgo">🪙 ${it.price} で交換する</button>`
-        :`<p class="sub">あと <b style="color:#ffd86b">${it.price-coin}</b> コイン。練習してためよう！</p>`}
+        :`<p class="sub">あと <b style="color:var(--champ)">${it.price-coin}</b> コイン。練習してためよう！</p>`}
       <button class="btn ghost" id="ovno" style="margin-top:10px">やめる</button>`;
     document.getElementById('ov').classList.add('show');
     document.getElementById('ovno').onclick=()=>document.getElementById('ov').classList.remove('show');
