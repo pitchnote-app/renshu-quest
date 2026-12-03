@@ -609,3 +609,106 @@ li .skchip{display:inline-flex;min-height:0;padding:1px 8px;font-size:13px}
 .lvtag{margin:6px 0 8px;font-size:13px;line-height:1.6}
 .lvtag b{color:#f3dc8f}
 .lvtag span{font-size:12px;color:var(--sub,#a3aec5)}
+/* ===== スマホで練習画面・スキル画面が長くならないように（v0.29.0） ===== */
+/* 練習の一覧：上の練習場所を低く、説明を1行に、分類ボタンを4列に */
+.scene.compact{height:190px}
+.scene.compact .scene-char{height:128px}
+.pwrap{padding-top:8px}
+.plegend{margin:0 0 8px;font-size:11px;line-height:1.5}
+.pwrap .gtabs,.sgtabs{gap:5px;margin-bottom:10px}
+.sgtabs{grid-template-columns:repeat(4,1fr)}
+.pwrap .gtab,.sgtabs .gtab{min-height:34px;padding:4px 4px;font-size:11.5px;border-radius:10px;letter-spacing:0}
+.pwrap .mlist{gap:8px}
+.pwrap .mthumb{width:84px}
+.pwrap .mitem{padding:6px;gap:10px}
+/* 練習のページ：時間ボタンは1段、記録は入力と自己ベストを横に並べる */
+.pdetail{padding-top:10px}
+.pdetail .card{padding:12px 14px;margin-bottom:10px}
+.mincard h3{display:flex;align-items:baseline;justify-content:space-between}
+.minval{font-size:26px;color:var(--gold2);font-weight:900}
+.mincard .minbtns{grid-template-columns:repeat(8,1fr);gap:4px;margin-top:6px}
+.mincard .minbtn{min-height:40px;font-size:14px;padding:0;border-radius:9px;line-height:1}
+.mincard .minbtn small{display:block;font-size:9px;font-weight:700;opacity:.8;margin-top:2px}
+.reccard h3{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.reccard h3 .sub{font-size:12px;font-weight:700}
+.reccard input{margin-top:8px;font-size:20px;padding:8px}
+/* 自己ベストと目標：2つを横に並べた小さな札（数字を大きく、説明は1行） */
+.recinfo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.recinfo .ri:only-child{grid-column:1/-1}
+.ri{display:flex;flex-direction:column;gap:1px;padding:7px 10px;border-radius:10px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.3);line-height:1.3}
+.ri.done{background:rgba(95,211,139,.1);border-color:rgba(95,211,139,.4)}
+.ri .rl{font-size:11px;color:var(--sub,#a3aec5);font-weight:700}
+.ri b{font-size:19px;color:#f3dc8f;font-weight:900}
+.ri small{font-size:10.5px;color:var(--sub,#a3aec5)}
+.rinote{margin:6px 0 0;font-size:10.5px}
+.gainrow{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line)}
+/* 「記録する」は画面の下（メニューの上）にいつも見えるように */
+.savebar{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;margin:4px -16px 0;padding:10px 16px;background:linear-gradient(180deg,rgba(5,7,13,0),rgba(5,7,13,.92) 30%)}
+.savebar .btn{margin:0;padding:8px 6px;font-size:16px;line-height:1.25;min-height:52px}
+.savebar .timerbtn{flex:0 0 34%;width:auto;margin:0;font-size:14px;letter-spacing:0}
+.savebar .timerbtn small{display:block;font-size:11px}
+.savebar .btn.gold{flex:1}
+/* ===== 白い背景のテーマ（v0.30.0） =====
+   上の紺×金のデザインを、白い背景に読みやすく塗りかえる。絵の上に文字をのせる場所（練習場所・部屋・選手カード・タイマー）はそのまま */
+:root{--bg:#f4f6fa;--card:#ffffff;--ink:#1b2435;--sub:#5f6b82;--line:rgba(27,36,53,.13);--chip:#f2f4f8;--on:rgba(201,162,39,.16);
+  --gold:#c9a227;--gold2:#9a7410;--champ:#7a5a0c;--main:#1f3f8f;--main2:#b8901f;--xp:#c9a227;--warm:rgba(201,162,39,.12);--ok:#16a36a}
+html,body{background:#f4f6fa}
+h2{color:var(--ink);text-shadow:none}
+h3{color:var(--champ)}
+.card{background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(27,36,53,.07);backdrop-filter:none}
+.card.warn{background:#fff1f1;border-color:#f19a9a;color:#b32424}
+.hint{background:#fff8e3;border-color:rgba(201,162,39,.35);color:var(--champ)}
+input[type=number],input[type=text],textarea{background:#fff;border:1px solid rgba(27,36,53,.22);color:var(--ink)}
+.chip{background:#fff;border-color:var(--line)}
+.chip.on{color:var(--champ)}
+.t{background:#fff;border-color:var(--line)}
+.t.eq{background:#fff8e3}
+.stars i{color:rgba(27,36,53,.18)}
+/* 下のメニュー */
+nav{background:rgba(255,255,255,.94);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(27,36,53,.06)}
+nav button{color:#8a94a8}
+nav button.on{color:var(--champ)}
+/* お知らせ（ダイアログ） */
+.ov{background:rgba(20,28,45,.55)}
+.ov .box{background:#fff;border:1px solid rgba(201,162,39,.6);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.ov h2{color:var(--champ);text-shadow:none}
+.ov li{background:#f6f7fa;border-left:3px solid var(--gold)}
+/* バー（経験値・能力・HP・称号・クイズ・月間ロード） */
+.xpbar,.stat .bar,.hpbar,.tprog,.qzbar,.balbar,.prneed i{background:rgba(27,36,53,.09)}
+.road i{background:#f2f4f8}
+.tutdots i{background:rgba(27,36,53,.18)}
+/* 練習 */
+.mitem{background:#fff;box-shadow:0 1px 4px rgba(27,36,53,.06)}
+.gtab{background:#fff;color:var(--sub)}
+.gtab.on{color:var(--champ);background:#fff4d6;border-color:rgba(201,162,39,.8)}
+.minbtn{background:#fff;border-color:rgba(27,36,53,.16)}
+.minbtn.on{color:var(--champ);background:#fff4d6;border-color:var(--gold);box-shadow:none}
+.rectag,.lvgoal b,.lvtag b,.ri b{color:var(--champ)}
+.rectag{background:#fff4d6}
+.safe{background:#fff6ec}
+.legend i{box-shadow:0 0 0 1px rgba(27,36,53,.25)}
+.savebar{background:linear-gradient(180deg,rgba(244,246,250,0),rgba(244,246,250,.95) 30%)}
+.recap div{background:#f6f7fa}
+.lic pre{background:#f6f7fa}
+/* 記録のカレンダー */
+.cd{background:#eef1f6;color:var(--sub)}
+.cd.l1{background:#f3e3a8;color:#4a3800}.cd.l2{background:#e0bf55;color:#2e2200}.cd.l3{background:linear-gradient(180deg,#d9b44a,#b8901f);color:#1c1405}
+/* ショップ・着せ替え・キャラ作り */
+.gicon{background:radial-gradient(circle at 50% 35%,#ffffff,#e9edf4);border-color:var(--line)}
+.sthumb{background:#eef1f6}
+.edtop{background:rgba(255,255,255,.94);border-bottom:1px solid var(--line)}
+.edprev{background:radial-gradient(circle at 50% 40%,#ffffff,#dfe6f2)}
+/* 白い背景で薄く見える色を、濃いめに */
+.stars{color:#c9a227}.gmark{color:#b8901f}.nobitag{color:#16a36a}
+.skhead.gold{color:#b88a00}.skhead.blue{color:#1f63c4}.skhead.green{color:#14935e}
+.xpstars i{background-image:linear-gradient(90deg,#e8c15a,#c9a227 var(--f),rgba(27,36,53,.12) var(--f));filter:none}
+/* つよさ画面の「ゲームのウインドウ」：白地に濃い枠 */
+.dqwin{background:#fff;border:3px solid #1b2435;box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(27,36,53,.18)}
+.stv-l{border-right-color:rgba(27,36,53,.15)}
+.stv-eqh{color:var(--champ)}
+/* ホームの上（部屋・レベル・経験値）：白地に濃い文字 */
+.top{background:none;color:var(--ink);border-bottom:none}
+.hprow b{color:#16a36a}
+.stars{color:#b8901f}
+.nick .nlv i{color:rgba(27,36,53,.18)}
+.cal b.sat{color:#2f6fd6}.cal b.sun{color:#e04848}

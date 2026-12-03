@@ -14,7 +14,7 @@
   - 公開URL：https://pitchnote-app.github.io/renshu-quest/
 
 ## ファイル構成
-- `index.html` 骨組み／`app.css` デザイン（ネイビー×ゴールド）／`app.js` アプリ本体（すべてのロジック）
+- `index.html` 骨組み／`app.css` デザイン（白い背景×ゴールド。ファイルの最後の「白い背景のテーマ」が、前半の紺色のデザインを上書きしている。色を足すときは白地で読めるかを確認）／`app.js` アプリ本体（すべてのロジック）
 - `sw.js` オフライン用（`VERSION`）／`manifest.webmanifest`／`privacy.html`
 - `img/chars/` キャラのイラスト（`idea-1`〜`idea-10` の10人、ステージ別は `idea-番号_ステージ.webp`）
 - `img/items/` ショップのアイテム（`ball-N` `boot-N` `kit-N`）／`img/bolt/` 相棒ボルトの表情（`bolt-1`〜`10`）
