@@ -428,7 +428,7 @@ function dressed(s,over){
 }
 
 /* ===== アプリ内ダイアログ（ブラウザ標準の alert/confirm は使わない） ===== */
-const APP_VERSION='0.30.0';
+const APP_VERSION='0.30.1';
 function closeOv(){document.getElementById('ov').classList.remove('show')}
 function dialog({icon='',title,msg='',ok='OK',cancel=null,danger=false}){
   return new Promise(res=>{
@@ -2137,7 +2137,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
 
 /* ===== 著作権の表示 ===== */
-const COPYRIGHT='© 2026 れんしゅうクエスト　イラスト・文章・プログラムの無断転載・複製を禁じます';
+const COPYRIGHT='© 2026 Yuitowa Lab（れんしゅうクエスト）　イラスト・文章・プログラムの無断転載・複製を禁じます';
 
 /* ===== ホーム画面に追加（Web版だけ）。アプリのように開けて、記録も消えにくくなる ===== */
 let a2hsEvt=null;
