@@ -34,7 +34,8 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
 
   ios:
-    runs-on: macos-latest
+    # 2026年11月下旬から、新しい Mac（arm64）は混んでいて順番が回ってこず、15分で取り消されるため Intel の Mac を使う。混雑が収まったら macos-latest に戻してよい
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
