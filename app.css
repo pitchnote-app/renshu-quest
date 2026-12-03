@@ -629,11 +629,18 @@ li .skchip{display:inline-flex;min-height:0;padding:1px 8px;font-size:13px}
 .mincard .minbtns{grid-template-columns:repeat(8,1fr);gap:4px;margin-top:6px}
 .mincard .minbtn{min-height:40px;font-size:14px;padding:0;border-radius:9px;line-height:1}
 .mincard .minbtn small{display:block;font-size:9px;font-weight:700;opacity:.8;margin-top:2px}
-.recrow{display:flex;gap:10px;align-items:center}
-.recrow input{flex:1;min-width:0;font-size:20px;padding:8px}
-.recrow p{margin:0;font-size:12px;line-height:1.4;text-align:center;flex:none}
-.reccard .lvgoal{font-size:12px}
-.reccard .hint{margin-top:8px;padding:6px 10px;font-size:12px}
+.reccard h3{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.reccard h3 .sub{font-size:12px;font-weight:700}
+.reccard input{margin-top:8px;font-size:20px;padding:8px}
+/* 自己ベストと目標：2つを横に並べた小さな札（数字を大きく、説明は1行） */
+.recinfo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.recinfo .ri:only-child{grid-column:1/-1}
+.ri{display:flex;flex-direction:column;gap:1px;padding:7px 10px;border-radius:10px;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.3);line-height:1.3}
+.ri.done{background:rgba(95,211,139,.1);border-color:rgba(95,211,139,.4)}
+.ri .rl{font-size:11px;color:var(--sub,#a3aec5);font-weight:700}
+.ri b{font-size:19px;color:#f3dc8f;font-weight:900}
+.ri small{font-size:10.5px;color:var(--sub,#a3aec5)}
+.rinote{margin:6px 0 0;font-size:10.5px}
 .gainrow{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line)}
 /* 「記録する」は画面の下（メニューの上）にいつも見えるように */
 .savebar{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;margin:4px -16px 0;padding:10px 16px;background:linear-gradient(180deg,rgba(5,7,13,0),rgba(5,7,13,.92) 30%)}

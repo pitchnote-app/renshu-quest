@@ -1500,11 +1500,11 @@ function practiceView(){
     <div class="card mincard"><h3>練習時間 <b class="minval"><span id="minv">${draft.min}</span>分</b></h3>
       <div class="minbtns">${MIN_CHOICES.map(v=>`<button class="minbtn ${v===draft.min?'on':''}" data-min="${v}">${v}<small>分</small></button>`).join('')}</div>
     </div>
-    ${m.rec?`<div class="card reccard"><h3>記録（わかれば）</h3><p class="sub" style="margin:2px 0 6px">${m.rec}（${m.unit}）</p>
-      <div class="recrow"><input type="number" id="rec" inputmode="decimal" step="${m.dec?'0.1':'1'}" min="0" ${m.max?`max="${m.max}"`:''} value="${esc(draft.rec)}" placeholder="—">
-      <p class="sub">今の自己ベスト<br><b>${S.best[m.id]!=null?S.best[m.id]+m.unit:'まだなし'}</b></p></div>
-      ${(()=>{const g=lvGoal(m);return g==null?'':`<div class="lvgoal ${goalDone(m)?'done':''}">🎯 今のレベルの目標：<b>${g}${m.unit}</b>${m.lower?'以内':'以上'}${goalDone(m)?'　✅ 達成ずみ':'　（はじめて達成すると +30 EXP）'}<br><small>練習場所「${STAGES[lvIdx()].name}」の目標。場所がレベルアップすると目標も上がるよ</small></div>`})()}
-      <div class="hint">自己ベストを更新するとボーナス +30 EXP</div></div>`:''}
+    ${m.rec?`<div class="card reccard"><h3>記録（わかれば）<span class="sub">${m.rec}（${m.unit}）</span></h3>
+      <input type="number" id="rec" inputmode="decimal" step="${m.dec?'0.1':'1'}" min="0" ${m.max?`max="${m.max}"`:''} value="${esc(draft.rec)}" placeholder="—">
+      <div class="recinfo"><div class="ri"><span class="rl">🏅 自己ベスト</span><b>${S.best[m.id]!=null?S.best[m.id]+m.unit:'まだなし'}</b><small>更新で +30 EXP</small></div>
+      ${(()=>{const g=lvGoal(m);return g==null?'':`<div class="ri ${goalDone(m)?'done':''}"><span class="rl">🎯 今の目標</span><b>${g}${m.unit}${m.lower?'以内':'以上'}</b><small>${goalDone(m)?'✅ 達成ずみ':'はじめて達成で +30 EXP'}</small></div>`})()}</div>
+      ${lvGoal(m)==null?'':`<p class="sub rinote">目標は練習場所「${STAGES[lvIdx()].name}」のもの。場所がレベルアップすると上がるよ</p>`}</div>`:''}
     ${draft.timed?`<div class="card timedone">⏱ タイマーで <b>${draft.min}分</b> 練習したよ！ 記録があれば入れて「記録する」を押そう</div>`:''}
     ${masteryCard}
     <div class="savebar">
