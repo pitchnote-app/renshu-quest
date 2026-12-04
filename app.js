@@ -428,7 +428,7 @@ function dressed(s,over){
 }
 
 /* ===== アプリ内ダイアログ（ブラウザ標準の alert/confirm は使わない） ===== */
-const APP_VERSION='0.30.1';
+const APP_VERSION='0.31.0';
 function closeOv(){document.getElementById('ov').classList.remove('show')}
 function dialog({icon='',title,msg='',ok='OK',cancel=null,danger=false}){
   return new Promise(res=>{
@@ -1152,6 +1152,8 @@ const PLACE_RIVALS=[
   {name:'トレセンのエース「ソラ」',ic:'⭐',need:10,stat:'balance',v:66,intro:'きれいな天然芝のピッチ。選ばれた選手だけが集まる場所で、エースのソラが待っていた。「ここからが本当の勝負だよ」',win:'ぶつかり合いでも倒れずに、ソラからボールをうばった！「…キミが新しいエースだ」'},
   {name:'世界の壁「レオン」',ic:'👑',need:12,stat:'ovr',v:72,intro:'満員のスタジアム。大歓声の中、世界中で活躍するレオンが立ちはだかる。「キミの全部を見せてくれ」',win:'スタジアムがゆれるほどの大歓声！ キミはついに世界の壁をこえた。伝説の始まりだ！'},
 ];
+/* 練習場所のライバルの絵：img/rivals/rival-1〜8.webp（読めないときは絵文字にもどす） */
+const rivalImg=(i,cls='rvimg')=>`<img class="${cls}" src="img/rivals/rival-${i+1}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${PLACE_RIVALS[i].ic}'))">`;
 const prVal=(s,R)=>R.stat==='ovr'?ovr(s):rt(s,R.stat);
 const prStat=R=>R.stat==='ovr'?'総合':statName(R.stat);
 const nonRest=s=>s.logs.filter(l=>!l.rest).length;
@@ -1165,14 +1167,14 @@ function placeRival(){
 function placeCheck(notes){
   const P=placeRival(); if(P.beaten||P.cnt<P.R.need||P.val<P.R.v)return 0;
   S.place.beaten=true; S.placeWins=S.placeWins||[]; if(!S.placeWins.includes(P.i))S.placeWins.push(P.i);
-  notes.push(`⚔️ <b>${P.R.name}</b> に勝った！ 🎖️ トロフィーが部屋に飾られたよ`);
+  notes.push(`${rivalImg(P.i,'rvmini')}⚔️ <b>${P.R.name}</b> に勝った！ 🎖️ トロフィーが部屋に飾られたよ`);
   notes.push(`💬 ${P.R.win}`);
   return 200;
 }
 function placeRivalCard(){
   const P=placeRival(), R=P.R, a=Math.min(1,P.cnt/R.need), b=Math.min(1,(P.val-40)/Math.max(1,R.v-40));
   return `<div class="card prcard ${P.beaten?'beaten':''}"><h3>📍 ${STAGES[P.i].name}のライバル</h3>
-    <div class="row" style="margin-top:8px;align-items:flex-start"><span class="bossic">${R.ic}</span><div style="flex:1"><b style="font-size:17px">${R.name}</b>
+    <div class="row" style="margin-top:8px;align-items:flex-start"><span class="bossic rvwrap">${rivalImg(P.i)}</span><div style="flex:1"><b style="font-size:17px">${R.name}</b>
     <p class="prstory">${P.beaten?R.win:R.intro}</p></div></div>
     ${P.beaten?`<p class="sub" style="margin:6px 0 0">🎖️ 勝利！ 次の場所（${STAGES[P.i+1]?STAGES[P.i+1].name+'・Lv.'+STAGES[P.i+1].lv:'もうない！ 最高の選手だ'}）で新しいライバルが待ってるよ</p>`
     :`<div class="prneed"><span>ここで練習 ${Math.min(P.cnt,R.need)}/${R.need}回</span><i><b style="width:${a*100}%"></b></i></div>
@@ -1710,7 +1712,7 @@ function showResult(xp,b,a,newT,gear,notes,newS=[]){
   if(stageOf(a)>stageOf(b)&&!showResult.cut){
     const i=stageOf(a);
     showResult.cut=1;
-    cutin({kicker:'昇格！',title:rankOf(a),color:RANK_COL[i],L:a,i,lines:[`📍 練習場所：<b>${STAGES[i].name}</b>`,`🏠 新しい部屋：<b>${ROOMS[i].name}</b>`,`⚔️ 新しいライバル：<b>${PLACE_RIVALS[i].name}</b>`]})
+    cutin({kicker:'昇格！',title:rankOf(a),color:RANK_COL[i],L:a,i,lines:[`📍 練習場所：<b>${STAGES[i].name}</b>`,`🏠 新しい部屋：<b>${ROOMS[i].name}</b>`,`⚔️ 新しいライバル：${rivalImg(i,'rvmini')}<b>${PLACE_RIVALS[i].name}</b>`]})
       .then(()=>{showResult(xp,b,a,newT,gear,notes,newS);showResult.cut=0});
     return;
   }

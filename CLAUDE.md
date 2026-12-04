@@ -61,7 +61,7 @@
 - 演出：全画面カットイン `cutin()`（昇格）／宝箱はタップで開く `openChest()`／練習タイマー `timerView()`・`S.timer`
 - 選手の切りかえ（兄弟）`profMeta()`・`switchProfile()`：選手ごとに保存キーが別（1人目は `renshu-quest-v1` のまま）
 - 選手カード画像 `makeCardImage()`・`saveCardImage()`（保護者確認つき・端末内で作成）
-- 練習場所のライバルとストーリー `PLACE_RIVALS`・`placeCheck()`／はじめての練習ボーナス `firstCard()`
+- 練習場所のライバルとストーリー `PLACE_RIVALS`・`placeCheck()`（絵は `img/rivals/rival-N.webp`、`rivalImg()` で表示。読めないときは絵文字 `ic`）／はじめての練習ボーナス `firstCard()`
 - 練習ノート `openNote()`・`notesCard()`：ホームで書き、記録（`S.logs` の `menu:'note'`）に `note:{good,bad,next}` で保存。きろくで読み返す
 - 前の日の記入 `openDay()`・`startDay()`：きろくのカレンダーの日付から。`draft.date` に日付を入れて `doPractice()`（今日のクエスト・HPは対象外）。`S.logs` は新しい順を守る `addLog()`
   - 記入できるのは `PAST_DAYS`（14日）前まで `canFill()`。1日に記録できる練習は合わせて `DAY_MAX_MIN`（180分）まで `dayMin()`
