@@ -720,3 +720,5 @@ nav button.on{color:var(--champ)}
 /* 枠だけのボタン（つよさ・ノート・ショップなど）：白地に見える枠と影をつける（v0.31.1） */
 .btn.ghost{background:#fff;color:var(--champ);border:1.5px solid rgba(201,162,39,.55);box-shadow:0 2px 0 rgba(201,162,39,.25),0 2px 8px rgba(27,36,53,.06)}
 .btn.ghost:active{background:#fff8e3}
+/* 部屋のトロフィー・メダル・勲章・王冠の絵（img/room/trophy-N・medal-N・badge-1・crown-1） */
+.room .rawards img.rtro{width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}

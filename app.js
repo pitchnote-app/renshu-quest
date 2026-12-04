@@ -428,7 +428,7 @@ function dressed(s,over){
 }
 
 /* ===== アプリ内ダイアログ（ブラウザ標準の alert/confirm は使わない） ===== */
-const APP_VERSION='0.31.1';
+const APP_VERSION='0.32.0';
 function closeOv(){document.getElementById('ov').classList.remove('show')}
 function dialog({icon='',title,msg='',ok='OK',cancel=null,danger=false}){
   return new Promise(res=>{
@@ -1185,9 +1185,14 @@ function placeRivalCard(){
 function roomItems(s){
   const L=lv(s.xp).L, R=ROOMS[stageOf(L)], days=practiceDays(s);
   const trophies=[];
-  (s.placeWins||[]).forEach(k=>trophies.push({ic:'🎖️',t:`${PLACE_RIVALS[k].name}に勝利`}));
-  for(let k=0;k<(s.bossWins||0);k++)trophies.push({ic:'🏆',t:'ライバル撃破'});
-  [[10,'🥉'],[30,'🥈'],[60,'🥇'],[100,'👑']].forEach(([d,ic])=>{if(days>=d)trophies.push({ic,t:`練習${d}日達成`})});
+  (s.placeWins||[]).forEach(k=>trophies.push({ic:'🎖️',img:'badge-1',t:`${PLACE_RIVALS[k].name}に勝利`}));
+  // 週のライバルは、勝った回数が増えるほど豪華なトロフィーに（銅→銀→金→プラチナ→優勝カップ）
+  for(let k=0;k<(s.bossWins||0);k++)trophies.push({ic:'🏆',img:'trophy-'+(k<3?1:k<10?2:k<20?3:k<40?4:5),t:`ライバル撃破（${k+1}回目）`});
+  [[10,'🥉','medal-1'],[30,'🥈','medal-2'],[60,'🥇','medal-3'],[100,'👑','crown-1']].forEach(([d,ic,img])=>{if(days>=d)trophies.push({ic,img,t:`練習${d}日達成`})});
+  // 棚に飾れる数は限られるので、豪華なものから先に、同じ種類は1つずつ先に並べる（重なった分は後ろへ）
+  const TRO_RANK=['crown-1','trophy-5','trophy-4','trophy-3','medal-3','badge-1','trophy-2','medal-2','trophy-1','medal-1'];
+  trophies.sort((a,b)=>TRO_RANK.indexOf(a.img)-TRO_RANK.indexOf(b.img));
+  const seen=new Set(), first=[], rest=[]; trophies.forEach(x=>{(seen.has(x.img)?rest:first).push(x);seen.add(x.img)}); trophies.splice(0,trophies.length,...first,...rest);
   const medals=MENUS.map(m=>({m,q:mastery(s,m.id)})).filter(x=>x.q.i>=3).sort((a,b)=>b.q.i-a.q.i).map(x=>({k:x.q.m.k,t:`${x.m.name}：${x.q.m.name}`}));
   const own=(list)=>list.filter(it=>(s.inv||[]).includes(it.id)&&it.img);
   return {R,trophies,medals,balls:own(BALLS),boots:own(BOOTS),kits:own(KITS),posters:STAGES.slice(0,stageOf(L)+1)};
@@ -1202,7 +1207,7 @@ function roomView(s){
   const more=(n)=>n>cap?`<em class="rmore">+${n-cap}</em>`:'';
   const bg=`url('img/room/room-${i+1}.webp'),linear-gradient(180deg,${R.wall} 0%,${R.wall2} 62%,${R.floor} 62%,${R.floor} 100%)`;
   // 飾りは部屋の下の「飾り棚」1本にまとめる（部屋の絵の窓や家具を隠さない）
-  const awards=X.trophies.slice(0,cap).map(x=>`<span class="rtro" title="${x.t}">${x.ic}</span>`).join('')+more(X.trophies.length)
+  const awards=X.trophies.slice(0,cap).map(x=>`<img class="rtro" src="img/room/${x.img}.webp" alt="${x.t}" title="${x.t}" onerror="this.outerHTML='<span class=rtro>${x.ic}</span>'">`).join('')+more(X.trophies.length)
     +X.medals.slice(0,cap).map(x=>`<span class="rmedal ${x.k}" title="${x.t}"></span>`).join('')+more(X.medals.length);
   // 装備中のユニフォーム・スパイクは キャラの横の「装備中」の台に大きく飾る（棚には重ねて置かない）
   const w=wear(s), K=X.kits.find(it=>it.id===w.kit), B=X.boots.find(it=>it.id===w.boot);
