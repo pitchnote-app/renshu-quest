@@ -471,6 +471,19 @@ test('ホーム画面に追加の案内：最初の練習のあとに出て、�
   c.matchMedia = () => ({ matches: true }); run(c, 'S.a2hsOff=0'); eq(run(c, 'a2hsCard()'), '', 'ホーム画面から開いているときは出さない');
 });
 
+test('部屋の家具：レベルの節目で届き、部屋に飾られる', c => {
+  run(c, newPlayer);
+  eq(run(c, 'DECOS.length'), 10, '家具は10種類');
+  eq(run(c, 'decosAt(2).length'), 0, 'Lv2 ではまだ届かない');
+  eq(run(c, 'decosAt(5).map(d=>d.name)'), ['サッカーボールのラグ','ミニゴール'], 'Lv5 でラグとミニゴール');
+  run(c, 'let x=0; while(lv(x).L<4) x++; S.xp=x; var notes=[]; gain(Math.max(1,(()=>{let y=x;while(lv(y).L<5)y++;return y-x})()),notes)');
+  ok(run(c, 'notes.some(n=>n.includes("ミニゴール")&&n.includes("届いた"))'), 'Lv5 になったらお知らせが出る');
+  const v = run(c, 'decoView(30)');
+  ok(v.includes('deco-1.webp') && v.includes('rd-rug'), 'ラグは足元');
+  eq((v.match(/class="rdeco/g) || []).length, 5, 'ラグ＋壁2つ＋床2つまで');
+  ok(v.includes('deco-10.webp') && v.includes('deco-9.webp'), '新しく届いたものを優先');
+});
+
 nativeTests().then(() => {
   console.log(`\n結果：${pass} 件成功 / ${fail} 件失敗`);
   process.exit(fail ? 1 : 0);

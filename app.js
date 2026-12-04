@@ -428,7 +428,7 @@ function dressed(s,over){
 }
 
 /* ===== アプリ内ダイアログ（ブラウザ標準の alert/confirm は使わない） ===== */
-const APP_VERSION='0.32.0';
+const APP_VERSION='0.33.0';
 function closeOv(){document.getElementById('ov').classList.remove('show')}
 function dialog({icon='',title,msg='',ok='OK',cancel=null,danger=false}){
   return new Promise(res=>{
@@ -1181,6 +1181,11 @@ function placeRivalCard(){
       <div class="prneed"><span>${prStat(R)} ${P.val}/${R.v}</span><i><b style="width:${Math.max(0,b)*100}%"></b></i></div>
       <p class="sub" style="margin:6px 0 0">ほうしゅう：🪙200・🎖️トロフィー</p>`}</div>`;
 }
+/* 部屋に届く家具・飾り（レベルの節目で1つずつ。絵は img/room/deco-N.webp）。at：rug＝足元／wall＝壁／floor＝床 */
+const DECOS=[{lv:3,name:'サッカーボールのラグ',at:'rug'},{lv:5,name:'ミニゴール',at:'floor'},{lv:7,name:'金のスパイクの台',at:'floor'},{lv:9,name:'チームの旗',at:'wall'},
+  {lv:12,name:'ボールのかご',at:'floor'},{lv:14,name:'優勝旗',at:'floor'},{lv:17,name:'王冠のガラスケース',at:'floor'},{lv:20,name:'光る翼のオブジェ',at:'wall'},
+  {lv:24,name:'サイン入りユニフォームの額',at:'wall'},{lv:30,name:'金のトロフィーの噴水',at:'floor'}].map((d,k)=>({...d,img:`img/room/deco-${k+1}.webp`}));
+const decosAt=L=>DECOS.filter(d=>L>=d.lv);
 /* 部屋に飾るもの（練習でもらったものが増えていく） */
 function roomItems(s){
   const L=lv(s.xp).L, R=ROOMS[stageOf(L)], days=practiceDays(s);
@@ -1215,6 +1220,7 @@ function roomView(s){
   const stand=K||B?`<button class="rstand" onclick="event.stopPropagation();go('wardrobe')" aria-label="装備中のユニフォームとスパイク。着せ替えを開く">${K?`<img class="rskit" src="${K.img}" alt="${esc(K.name)}">`:''}${B?`<img class="rsboot" src="${B.img}" alt="${esc(B.name)}">`:''}</button>`:'';
   return `<div class="room r${i}" style="background-image:${bg}" onclick="roomInfo()">
     <div class="rname">🏠 ${R.name}</div>
+    ${decoView(L)}
     <div class="rchar">${charView(c,L,i)}</div>
     ${stand}
     ${nameBanner(s)}
@@ -1224,9 +1230,18 @@ function roomView(s){
     </div>
   </div>`;
 }
+// 家具は、ラグを足元に。ほかは新しく届いたものから 壁に2つ・床に2つ（部屋の絵を隠しすぎない）
+function decoView(L){
+  const D=decosAt(L), rug=D.find(d=>d.at==='rug');
+  const pick=at=>D.filter(d=>d.at===at).slice(-2).reverse();
+  const put=(d,cls)=>`<img class="rdeco ${cls}" src="${d.img}" alt="${d.name}" onerror="this.remove()">`;
+  const [w1,w2]=pick('wall'), [f1,f2]=pick('floor');
+  return (rug?put(rug,'rd-rug'):'')+(w1?put(w1,'rd-wl'):'')+(w2?put(w2,'rd-wr'):'')+(f1?put(f1,'rd-fl'):'')+(f2?put(f2,'rd-fr'):'');
+}
 function roomInfo(){
-  const i=stageOf(lv(S.xp).L), nx=ROOMS[i+1], X=roomItems(S);
-  dialog({icon:'🏠',title:ROOMS[i].name,msg:`トロフィー ${X.trophies.length}個・メダル ${X.medals.length}個・ボール ${X.balls.length}個・スパイク ${X.boots.length}足<br><br>トロフィーはライバルに勝ったり、練習日数を重ねるともらえるよ。メダルは同じ練習を続けて「ゴールド」以上になると飾れるよ。${nx?`<br><br>Lv.${STAGES[i+1].lv}で「${nx.name}」に引っこし！ もっとたくさん飾れるようになるよ。`:'<br><br>最高の部屋だ！'}`});
+  const L=lv(S.xp).L, i=stageOf(L), nx=ROOMS[i+1], X=roomItems(S), D=decosAt(L), nd=DECOS.find(d=>L<d.lv);
+  const deco=`<br><br><b>届いた家具 ${D.length}/${DECOS.length}</b>`+(D.length?`<span class="rdlist">${D.map(d=>`<img src="${d.img}" alt="${d.name}" title="${d.name}">`).join('')}</span>`:'<br>')+(nd?`次は Lv.${nd.lv} で「${nd.name}」が届くよ`:'家具が全部そろった！');
+  dialog({icon:'🏠',title:ROOMS[i].name,msg:`トロフィー ${X.trophies.length}個・メダル ${X.medals.length}個・ボール ${X.balls.length}個・スパイク ${X.boots.length}足<br><br>トロフィーはライバルに勝ったり、練習日数を重ねるともらえるよ。メダルは同じ練習を続けて「ゴールド」以上になると飾れるよ。${nx?`<br><br>Lv.${STAGES[i+1].lv}で「${nx.name}」に引っこし！ もっとたくさん飾れるようになるよ。`:'<br><br>最高の部屋だ！'}${deco}`});
 }
 /* 練習画面の上：今の練習場所に大きなマイキャラ */
 function stageScene(s,compact){   // compact：練習の一覧用の低い版（スマホで一覧が早く見えるように）
@@ -1680,6 +1695,7 @@ function gain(xp,notes,coin=0,log=S.logs[0]){
   const after=lv(S.xp).L;
   if(after>before){S.bp=(S.bp||0)+3*(after-before);notes.push(`育成ポイント +${3*(after-before)}`)}
   if(stageOf(after)>stageOf(before)){const R=STAGES[stageOf(after)];notes.push(`昇格！ 階級が <b>${rankOf(after)}</b> になった！`);notes.push(`📍 練習場所が <b>${R.name}</b> にレベルアップ！`);notes.push(`🏠 部屋が <b>${ROOMS[stageOf(after)].name}</b> に引っこした！`)}
+  DECOS.filter(d=>before<d.lv&&after>=d.lv).forEach(d=>notes.push(`📦 部屋に <b>${d.name}</b> が届いた！`));
   const {newT,newS,newN}=unlocks();
   newN.forEach(({N,x})=>notes.push(`${N.ic} ${N.name}の二つ名が <b>「${x.t}」</b> になった！`));
   coin+=newT.length*30+(stageOf(after)>stageOf(before)?200:0);
