@@ -731,3 +731,6 @@ nav button.on{color:var(--champ)}
 .room .rd-fr{right:2%;bottom:31%;width:21%}
 .rdlist{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:6px 0 8px}
 .rdlist img{width:44px;height:44px;object-fit:contain}
+/* ショップの背景：ホームの部屋のうしろに敷く（v0.33.1） */
+.roomstage{margin:-16px -16px 0;padding:52px 16px 18px;border-radius:0 0 28px 28px;background-size:cover;box-shadow:0 6px 18px rgba(27,36,53,.18)}
+.roomstage .room{margin-top:0}
