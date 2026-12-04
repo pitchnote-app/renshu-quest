@@ -428,7 +428,7 @@ function dressed(s,over){
 }
 
 /* ===== アプリ内ダイアログ（ブラウザ標準の alert/confirm は使わない） ===== */
-const APP_VERSION='0.33.0';
+const APP_VERSION='0.33.1';
 function closeOv(){document.getElementById('ov').classList.remove('show')}
 function dialog({icon='',title,msg='',ok='OK',cancel=null,danger=false}){
   return new Promise(res=>{
@@ -1238,6 +1238,11 @@ function decoView(L){
   const [w1,w2]=pick('wall'), [f1,f2]=pick('floor');
   return (rug?put(rug,'rd-rug'):'')+(w1?put(w1,'rd-wl'):'')+(w2?put(w2,'rd-wr'):'')+(f1?put(f1,'rd-fl'):'')+(f2?put(f2,'rd-fr'):'');
 }
+// ショップで買った背景は、ホームの部屋のうしろ（まわり）に出す。「ステージの背景」のときは何も敷かない
+function roomStage(s){
+  const g=BGS.find(x=>x.id===wear(s).bg);
+  return g&&g.bg?`<div class="roomstage" style="background:${g.bg}">${roomView(s)}</div>`:roomView(s);
+}
 function roomInfo(){
   const L=lv(S.xp).L, i=stageOf(L), nx=ROOMS[i+1], X=roomItems(S), D=decosAt(L), nd=DECOS.find(d=>L<d.lv);
   const deco=`<br><br><b>届いた家具 ${D.length}/${DECOS.length}</b>`+(D.length?`<span class="rdlist">${D.map(d=>`<img src="${d.img}" alt="${d.name}" title="${d.name}">`).join('')}</span>`:'<br>')+(nd?`次は Lv.${nd.lv} で「${nd.name}」が届くよ`:'家具が全部そろった！');
@@ -1275,7 +1280,7 @@ function homeView(){
   return `<div class="top">
     <button class="coin" onclick="go('shop')" style="position:absolute;right:14px;top:12px;z-index:5">🪙 ${S.coin||0}</button>
     ${profChip()}
-    ${roomView(S)}
+    ${roomStage(S)}
     ${t?`<div class="title-badge" style="margin-top:10px">${t.ic} ${t.name}</div><br>`:''}
     <div class="lvrow ${[...rankOf(L)+J.name].length>10?'tight':''}"><div class="lv">Lv. ${L}</div>${rankTag(L)}<span class="jobtag">${J.name}</span></div>
     ${xpStars(r,n)}
@@ -1945,7 +1950,7 @@ function logView(){
 }
 async function resetAll(){if(!await parentGate())return;if(await dialog({icon:'⚠️',title:'本当に全部消していい？',msg:'今の選手のキャラ・記録・コインがすべて消えます（ほかの選手は残ります）。元には戻せません。先にバックアップを保存しておくと安心です。',ok:'全部消す',cancel:'やめる',danger:true})){try{localStorage.removeItem(KEY)}catch(e){}if(PL.Preferences)PL.Preferences.remove({key:KEY}).catch(()=>{});if(PL.LocalNotifications)PL.LocalNotifications.cancel({notifications:[1,2,3,4,5,6,7].map(id=>({id}))}).catch(()=>{});S=null;ed=null;render()}}
 let shopCat=0, wardCat=0;
-const ITEM_DESC={ball:'練習で使うボール。カードのキャラが持つよ',boot:'足元をかっこよく',kit:'特別なデザインのユニフォーム',bg:'カードの背景が変わるよ'};
+const ITEM_DESC={ball:'練習で使うボール。カードのキャラが持つよ',boot:'足元をかっこよく',kit:'特別なデザインのユニフォーム',bg:'ホームの部屋のまわりと、選手カードの背景が変わるよ'};
 function shopView(){
   const C=SHOP[shopCat], coin=S.coin||0;
   const items=C.items.filter(x=>x.price>0);
