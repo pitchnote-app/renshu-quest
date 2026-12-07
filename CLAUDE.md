@@ -68,7 +68,7 @@
 - クイズ（頭のトレーニング）：メニューに `quiz:'rule'|'look'`。ルールクイズの問題 `RULEQ`（答えがはっきりしたルールだけ）、見る力クイズは `lookQ()` が図を作り `lookSvg()` で描く（図を少しだけ見せて、相手・味方・空いている場所を答える。判断（パス？ドリブル？）は正解が1つでないので出さない）。記録は1日1回 `quizDoneToday()`
 - レベルに合わせた練習：段階 `lvIdx()`（今の練習場所）で、おすすめ👍 `isRec()`（★の目安 `recStar()`＋シルバーになった練習の次の★）、レベル目標🎯 `lvGoal()`（`LV_GOAL`。はじめて達成で +30 EXP、`S.lvGoal`）、クイズのむずかしさ `quizTier()`（ルール問題の `lv`、見る力の秒数 `LOOK_SECS`）
 - クエスト `QPOOL`／ライバル `BOSSES`／宝箱 `openChest()`／月間ロード `roadReward()`／お守り・ふりかえり `dailyCheck()`
-- ショップ `BALLS` `BOOTS` `KITS` `BGS`（`price:-1` は非売品）。交換 `buyItem()` はそのまま装備する／相棒ボルト `buddyLines()`・`BOLT`
+- ショップ `BALLS` `BOOTS` `KITS` `BGS`（`price:-1` は非売品）。交換 `buyItem()` のあと「着替える？」と聞き、選んだら `wearItem()` で装備する／相棒ボルト `buddyLines()`・`BOLT`
 - イラストのキャラ `AVATARS`・`avatarView()`
 - データの守り：`fixData()`（保存データ・バックアップの形を確かめて直す。新しい項目を足したらここにも足す）／読めないデータは `キー-broken` に控え／`onCrash()`・`rescueView()`（くり返すエラーで安全モード）／バックアップを読む前の記録は `UNDO_KEY()` に1つ取っておき `undoImport()` で戻す
 - Android の戻るボタン `onBack()`（`@capacitor/app`）：お知らせを閉じる→ホームへ→アプリを裏に下げる
