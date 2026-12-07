@@ -724,7 +724,7 @@ nav button.on{color:var(--champ)}
 .room .rawards img.rtro{width:28px;height:28px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
 /* 部屋に届く家具・飾り（img/room/deco-N）。キャラ（z-index:4）と飾り棚（3）より後ろ */
 .room .rdeco{position:absolute;z-index:2;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
-.room .rd-rug{left:50%;bottom:17%;width:58%;transform:translateX(-50%) scaleY(.5);transform-origin:50% 100%;filter:none;opacity:.95}
+.room .rd-rug{left:50%;bottom:30px;width:60%;transform:translateX(-50%) scaleY(.45);transform-origin:50% 100%;filter:none;opacity:.95}
 .room .rd-wl{left:4%;bottom:56%;width:17%}
 .room .rd-wr{right:4%;bottom:56%;width:17%}
 .room .rd-fl{left:2%;bottom:31%;width:21%}
