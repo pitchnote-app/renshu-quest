@@ -428,7 +428,7 @@ function dressed(s,over){
 }
 
 /* ===== アプリ内ダイアログ（ブラウザ標準の alert/confirm は使わない） ===== */
-const APP_VERSION='0.33.2';
+const APP_VERSION='0.33.3';
 function closeOv(){document.getElementById('ov').classList.remove('show')}
 function dialog({icon='',title,msg='',ok='OK',cancel=null,danger=false}){
   return new Promise(res=>{
@@ -1973,9 +1973,13 @@ function shopView(){
 function buyItem(cat,id){
   const C=SHOP.find(x=>x.cat===cat), it=C&&C.items.find(x=>x.id===id); wear(S);
   if(!it||!(it.price>0)||S.inv.includes(id)||(S.coin||0)<it.price)return false;
-  S.coin-=it.price; S.inv.push(id); S.wear[cat]=id; save();
+  S.coin-=it.price; S.inv.push(id); save();   // 装備するかは、交換したあとに聞く（wearItem）
   return true;
 }
+// 持っているアイテムを装備する（ショップで「着替える」を選んだとき）
+function wearItem(cat,id){wear(S);if(!S.inv.includes(id))return false;S.wear[cat]=id;save();return true}
+// 装備するかを聞くときのことば
+const WEAR_ASK={ball:['このボールを使う？','使う'],boot:['このスパイクにはきかえる？','はきかえる'],kit:['このユニフォームに着替える？','着替える'],bg:['この背景に変える？','変える']};
 function bindShop(){
   const app=document.getElementById('app'), C=SHOP[shopCat];
   app.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{shopCat=+b.dataset.sc;render()});
@@ -1994,9 +1998,9 @@ function bindShop(){
       if(own){document.getElementById('ov').classList.remove('show');wardCat=shopCat;go('wardrobe');return}
       if(!buyItem(C.cat,it.id))return;
       sfx('coin');
-      box.innerHTML=`<div class="star">🛍️</div><h2>交換完了！</h2><div class="bigicon">${itemIcon(C.cat,it)}</div><p><b>${it.name}</b> を手に入れて、装備したよ！</p>
-        <button class="btn gold" id="ovwear">ホームで見る</button><button class="btn ghost" id="ovno2" style="margin-top:10px">ショップに戻る</button>`;
-      document.getElementById('ovwear').onclick=()=>{document.getElementById('ov').classList.remove('show');go('home')};
+      box.innerHTML=`<div class="star">🛍️</div><h2>交換完了！</h2><div class="bigicon">${itemIcon(C.cat,it)}</div><p><b>${it.name}</b> を手に入れた！<br>${WEAR_ASK[C.cat][0]}</p>
+        <button class="btn gold" id="ovwear">${WEAR_ASK[C.cat][1]}</button><button class="btn ghost" id="ovno2" style="margin-top:10px">あとで（ショップに戻る）</button>`;
+      document.getElementById('ovwear').onclick=()=>{wearItem(C.cat,it.id);document.getElementById('ov').classList.remove('show');go('home')};
       document.getElementById('ovno2').onclick=()=>{document.getElementById('ov').classList.remove('show');render()};
     };
   });
