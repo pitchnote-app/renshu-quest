@@ -428,7 +428,7 @@ function dressed(s,over){
 }
 
 /* ===== アプリ内ダイアログ（ブラウザ標準の alert/confirm は使わない） ===== */
-const APP_VERSION='0.30.1';
+const APP_VERSION='0.33.1';
 function closeOv(){document.getElementById('ov').classList.remove('show')}
 function dialog({icon='',title,msg='',ok='OK',cancel=null,danger=false}){
   return new Promise(res=>{
@@ -1152,6 +1152,8 @@ const PLACE_RIVALS=[
   {name:'トレセンのエース「ソラ」',ic:'⭐',need:10,stat:'balance',v:66,intro:'きれいな天然芝のピッチ。選ばれた選手だけが集まる場所で、エースのソラが待っていた。「ここからが本当の勝負だよ」',win:'ぶつかり合いでも倒れずに、ソラからボールをうばった！「…キミが新しいエースだ」'},
   {name:'世界の壁「レオン」',ic:'👑',need:12,stat:'ovr',v:72,intro:'満員のスタジアム。大歓声の中、世界中で活躍するレオンが立ちはだかる。「キミの全部を見せてくれ」',win:'スタジアムがゆれるほどの大歓声！ キミはついに世界の壁をこえた。伝説の始まりだ！'},
 ];
+/* 練習場所のライバルの絵：img/rivals/rival-1〜8.webp（読めないときは絵文字にもどす） */
+const rivalImg=(i,cls='rvimg')=>`<img class="${cls}" src="img/rivals/rival-${i+1}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${PLACE_RIVALS[i].ic}'))">`;
 const prVal=(s,R)=>R.stat==='ovr'?ovr(s):rt(s,R.stat);
 const prStat=R=>R.stat==='ovr'?'総合':statName(R.stat);
 const nonRest=s=>s.logs.filter(l=>!l.rest).length;
@@ -1165,27 +1167,37 @@ function placeRival(){
 function placeCheck(notes){
   const P=placeRival(); if(P.beaten||P.cnt<P.R.need||P.val<P.R.v)return 0;
   S.place.beaten=true; S.placeWins=S.placeWins||[]; if(!S.placeWins.includes(P.i))S.placeWins.push(P.i);
-  notes.push(`⚔️ <b>${P.R.name}</b> に勝った！ 🎖️ トロフィーが部屋に飾られたよ`);
+  notes.push(`${rivalImg(P.i,'rvmini')}⚔️ <b>${P.R.name}</b> に勝った！ 🎖️ トロフィーが部屋に飾られたよ`);
   notes.push(`💬 ${P.R.win}`);
   return 200;
 }
 function placeRivalCard(){
   const P=placeRival(), R=P.R, a=Math.min(1,P.cnt/R.need), b=Math.min(1,(P.val-40)/Math.max(1,R.v-40));
   return `<div class="card prcard ${P.beaten?'beaten':''}"><h3>📍 ${STAGES[P.i].name}のライバル</h3>
-    <div class="row" style="margin-top:8px;align-items:flex-start"><span class="bossic">${R.ic}</span><div style="flex:1"><b style="font-size:17px">${R.name}</b>
+    <div class="row" style="margin-top:8px;align-items:flex-start"><span class="bossic rvwrap">${rivalImg(P.i)}</span><div style="flex:1"><b style="font-size:17px">${R.name}</b>
     <p class="prstory">${P.beaten?R.win:R.intro}</p></div></div>
     ${P.beaten?`<p class="sub" style="margin:6px 0 0">🎖️ 勝利！ 次の場所（${STAGES[P.i+1]?STAGES[P.i+1].name+'・Lv.'+STAGES[P.i+1].lv:'もうない！ 最高の選手だ'}）で新しいライバルが待ってるよ</p>`
     :`<div class="prneed"><span>ここで練習 ${Math.min(P.cnt,R.need)}/${R.need}回</span><i><b style="width:${a*100}%"></b></i></div>
       <div class="prneed"><span>${prStat(R)} ${P.val}/${R.v}</span><i><b style="width:${Math.max(0,b)*100}%"></b></i></div>
       <p class="sub" style="margin:6px 0 0">ほうしゅう：🪙200・🎖️トロフィー</p>`}</div>`;
 }
+/* 部屋に届く家具・飾り（レベルの節目で1つずつ。絵は img/room/deco-N.webp）。at：rug＝足元／wall＝壁／floor＝床 */
+const DECOS=[{lv:3,name:'サッカーボールのラグ',at:'rug'},{lv:5,name:'ミニゴール',at:'floor'},{lv:7,name:'金のスパイクの台',at:'floor'},{lv:9,name:'チームの旗',at:'wall'},
+  {lv:12,name:'ボールのかご',at:'floor'},{lv:14,name:'優勝旗',at:'floor'},{lv:17,name:'王冠のガラスケース',at:'floor'},{lv:20,name:'光る翼のオブジェ',at:'wall'},
+  {lv:24,name:'サイン入りユニフォームの額',at:'wall'},{lv:30,name:'金のトロフィーの噴水',at:'floor'}].map((d,k)=>({...d,img:`img/room/deco-${k+1}.webp`}));
+const decosAt=L=>DECOS.filter(d=>L>=d.lv);
 /* 部屋に飾るもの（練習でもらったものが増えていく） */
 function roomItems(s){
   const L=lv(s.xp).L, R=ROOMS[stageOf(L)], days=practiceDays(s);
   const trophies=[];
-  (s.placeWins||[]).forEach(k=>trophies.push({ic:'🎖️',t:`${PLACE_RIVALS[k].name}に勝利`}));
-  for(let k=0;k<(s.bossWins||0);k++)trophies.push({ic:'🏆',t:'ライバル撃破'});
-  [[10,'🥉'],[30,'🥈'],[60,'🥇'],[100,'👑']].forEach(([d,ic])=>{if(days>=d)trophies.push({ic,t:`練習${d}日達成`})});
+  (s.placeWins||[]).forEach(k=>trophies.push({ic:'🎖️',img:'badge-1',t:`${PLACE_RIVALS[k].name}に勝利`}));
+  // 週のライバルは、勝った回数が増えるほど豪華なトロフィーに（銅→銀→金→プラチナ→優勝カップ）
+  for(let k=0;k<(s.bossWins||0);k++)trophies.push({ic:'🏆',img:'trophy-'+(k<3?1:k<10?2:k<20?3:k<40?4:5),t:`ライバル撃破（${k+1}回目）`});
+  [[10,'🥉','medal-1'],[30,'🥈','medal-2'],[60,'🥇','medal-3'],[100,'👑','crown-1']].forEach(([d,ic,img])=>{if(days>=d)trophies.push({ic,img,t:`練習${d}日達成`})});
+  // 棚に飾れる数は限られるので、豪華なものから先に、同じ種類は1つずつ先に並べる（重なった分は後ろへ）
+  const TRO_RANK=['crown-1','trophy-5','trophy-4','trophy-3','medal-3','badge-1','trophy-2','medal-2','trophy-1','medal-1'];
+  trophies.sort((a,b)=>TRO_RANK.indexOf(a.img)-TRO_RANK.indexOf(b.img));
+  const seen=new Set(), first=[], rest=[]; trophies.forEach(x=>{(seen.has(x.img)?rest:first).push(x);seen.add(x.img)}); trophies.splice(0,trophies.length,...first,...rest);
   const medals=MENUS.map(m=>({m,q:mastery(s,m.id)})).filter(x=>x.q.i>=3).sort((a,b)=>b.q.i-a.q.i).map(x=>({k:x.q.m.k,t:`${x.m.name}：${x.q.m.name}`}));
   const own=(list)=>list.filter(it=>(s.inv||[]).includes(it.id)&&it.img);
   return {R,trophies,medals,balls:own(BALLS),boots:own(BOOTS),kits:own(KITS),posters:STAGES.slice(0,stageOf(L)+1)};
@@ -1200,7 +1212,7 @@ function roomView(s){
   const more=(n)=>n>cap?`<em class="rmore">+${n-cap}</em>`:'';
   const bg=`url('img/room/room-${i+1}.webp'),linear-gradient(180deg,${R.wall} 0%,${R.wall2} 62%,${R.floor} 62%,${R.floor} 100%)`;
   // 飾りは部屋の下の「飾り棚」1本にまとめる（部屋の絵の窓や家具を隠さない）
-  const awards=X.trophies.slice(0,cap).map(x=>`<span class="rtro" title="${x.t}">${x.ic}</span>`).join('')+more(X.trophies.length)
+  const awards=X.trophies.slice(0,cap).map(x=>`<img class="rtro" src="img/room/${x.img}.webp" alt="${x.t}" title="${x.t}" onerror="this.outerHTML='<span class=rtro>${x.ic}</span>'">`).join('')+more(X.trophies.length)
     +X.medals.slice(0,cap).map(x=>`<span class="rmedal ${x.k}" title="${x.t}"></span>`).join('')+more(X.medals.length);
   // 装備中のユニフォーム・スパイクは キャラの横の「装備中」の台に大きく飾る（棚には重ねて置かない）
   const w=wear(s), K=X.kits.find(it=>it.id===w.kit), B=X.boots.find(it=>it.id===w.boot);
@@ -1208,6 +1220,7 @@ function roomView(s){
   const stand=K||B?`<button class="rstand" onclick="event.stopPropagation();go('wardrobe')" aria-label="装備中のユニフォームとスパイク。着せ替えを開く">${K?`<img class="rskit" src="${K.img}" alt="${esc(K.name)}">`:''}${B?`<img class="rsboot" src="${B.img}" alt="${esc(B.name)}">`:''}</button>`:'';
   return `<div class="room r${i}" style="background-image:${bg}" onclick="roomInfo()">
     <div class="rname">🏠 ${R.name}</div>
+    ${decoView(L)}
     <div class="rchar">${charView(c,L,i)}</div>
     ${stand}
     ${nameBanner(s)}
@@ -1217,9 +1230,23 @@ function roomView(s){
     </div>
   </div>`;
 }
+// 家具は、ラグを足元に。ほかは新しく届いたものから 壁に2つ・床に2つ（部屋の絵を隠しすぎない）
+function decoView(L){
+  const D=decosAt(L), rug=D.find(d=>d.at==='rug');
+  const pick=at=>D.filter(d=>d.at===at).slice(-2).reverse();
+  const put=(d,cls)=>`<img class="rdeco ${cls}" src="${d.img}" alt="${d.name}" onerror="this.remove()">`;
+  const [w1,w2]=pick('wall'), [f1,f2]=pick('floor');
+  return (rug?put(rug,'rd-rug'):'')+(w1?put(w1,'rd-wl'):'')+(w2?put(w2,'rd-wr'):'')+(f1?put(f1,'rd-fl'):'')+(f2?put(f2,'rd-fr'):'');
+}
+// ショップで買った背景は、ホームの部屋のうしろ（まわり）に出す。「ステージの背景」のときは何も敷かない
+function roomStage(s){
+  const g=BGS.find(x=>x.id===wear(s).bg);
+  return g&&g.bg?`<div class="roomstage" style="background:${g.bg}">${roomView(s)}</div>`:roomView(s);
+}
 function roomInfo(){
-  const i=stageOf(lv(S.xp).L), nx=ROOMS[i+1], X=roomItems(S);
-  dialog({icon:'🏠',title:ROOMS[i].name,msg:`トロフィー ${X.trophies.length}個・メダル ${X.medals.length}個・ボール ${X.balls.length}個・スパイク ${X.boots.length}足<br><br>トロフィーはライバルに勝ったり、練習日数を重ねるともらえるよ。メダルは同じ練習を続けて「ゴールド」以上になると飾れるよ。${nx?`<br><br>Lv.${STAGES[i+1].lv}で「${nx.name}」に引っこし！ もっとたくさん飾れるようになるよ。`:'<br><br>最高の部屋だ！'}`});
+  const L=lv(S.xp).L, i=stageOf(L), nx=ROOMS[i+1], X=roomItems(S), D=decosAt(L), nd=DECOS.find(d=>L<d.lv);
+  const deco=`<br><br><b>届いた家具 ${D.length}/${DECOS.length}</b>`+(D.length?`<span class="rdlist">${D.map(d=>`<img src="${d.img}" alt="${d.name}" title="${d.name}">`).join('')}</span>`:'<br>')+(nd?`次は Lv.${nd.lv} で「${nd.name}」が届くよ`:'家具が全部そろった！');
+  dialog({icon:'🏠',title:ROOMS[i].name,msg:`トロフィー ${X.trophies.length}個・メダル ${X.medals.length}個・ボール ${X.balls.length}個・スパイク ${X.boots.length}足<br><br>トロフィーはライバルに勝ったり、練習日数を重ねるともらえるよ。メダルは同じ練習を続けて「ゴールド」以上になると飾れるよ。${nx?`<br><br>Lv.${STAGES[i+1].lv}で「${nx.name}」に引っこし！ もっとたくさん飾れるようになるよ。`:'<br><br>最高の部屋だ！'}${deco}`});
 }
 /* 練習画面の上：今の練習場所に大きなマイキャラ */
 function stageScene(s,compact){   // compact：練習の一覧用の低い版（スマホで一覧が早く見えるように）
@@ -1253,7 +1280,7 @@ function homeView(){
   return `<div class="top">
     <button class="coin" onclick="go('shop')" style="position:absolute;right:14px;top:12px;z-index:5">🪙 ${S.coin||0}</button>
     ${profChip()}
-    ${roomView(S)}
+    ${roomStage(S)}
     ${t?`<div class="title-badge" style="margin-top:10px">${t.ic} ${t.name}</div><br>`:''}
     <div class="lvrow ${[...rankOf(L)+J.name].length>10?'tight':''}"><div class="lv">Lv. ${L}</div>${rankTag(L)}<span class="jobtag">${J.name}</span></div>
     ${xpStars(r,n)}
@@ -1673,6 +1700,7 @@ function gain(xp,notes,coin=0,log=S.logs[0]){
   const after=lv(S.xp).L;
   if(after>before){S.bp=(S.bp||0)+3*(after-before);notes.push(`育成ポイント +${3*(after-before)}`)}
   if(stageOf(after)>stageOf(before)){const R=STAGES[stageOf(after)];notes.push(`昇格！ 階級が <b>${rankOf(after)}</b> になった！`);notes.push(`📍 練習場所が <b>${R.name}</b> にレベルアップ！`);notes.push(`🏠 部屋が <b>${ROOMS[stageOf(after)].name}</b> に引っこした！`)}
+  DECOS.filter(d=>before<d.lv&&after>=d.lv).forEach(d=>notes.push(`📦 部屋に <b>${d.name}</b> が届いた！`));
   const {newT,newS,newN}=unlocks();
   newN.forEach(({N,x})=>notes.push(`${N.ic} ${N.name}の二つ名が <b>「${x.t}」</b> になった！`));
   coin+=newT.length*30+(stageOf(after)>stageOf(before)?200:0);
@@ -1710,7 +1738,7 @@ function showResult(xp,b,a,newT,gear,notes,newS=[]){
   if(stageOf(a)>stageOf(b)&&!showResult.cut){
     const i=stageOf(a);
     showResult.cut=1;
-    cutin({kicker:'昇格！',title:rankOf(a),color:RANK_COL[i],L:a,i,lines:[`📍 練習場所：<b>${STAGES[i].name}</b>`,`🏠 新しい部屋：<b>${ROOMS[i].name}</b>`,`⚔️ 新しいライバル：<b>${PLACE_RIVALS[i].name}</b>`]})
+    cutin({kicker:'昇格！',title:rankOf(a),color:RANK_COL[i],L:a,i,lines:[`📍 練習場所：<b>${STAGES[i].name}</b>`,`🏠 新しい部屋：<b>${ROOMS[i].name}</b>`,`⚔️ 新しいライバル：${rivalImg(i,'rvmini')}<b>${PLACE_RIVALS[i].name}</b>`]})
       .then(()=>{showResult(xp,b,a,newT,gear,notes,newS);showResult.cut=0});
     return;
   }
@@ -1922,7 +1950,7 @@ function logView(){
 }
 async function resetAll(){if(!await parentGate())return;if(await dialog({icon:'⚠️',title:'本当に全部消していい？',msg:'今の選手のキャラ・記録・コインがすべて消えます（ほかの選手は残ります）。元には戻せません。先にバックアップを保存しておくと安心です。',ok:'全部消す',cancel:'やめる',danger:true})){try{localStorage.removeItem(KEY)}catch(e){}if(PL.Preferences)PL.Preferences.remove({key:KEY}).catch(()=>{});if(PL.LocalNotifications)PL.LocalNotifications.cancel({notifications:[1,2,3,4,5,6,7].map(id=>({id}))}).catch(()=>{});S=null;ed=null;render()}}
 let shopCat=0, wardCat=0;
-const ITEM_DESC={ball:'練習で使うボール。カードのキャラが持つよ',boot:'足元をかっこよく',kit:'特別なデザインのユニフォーム',bg:'カードの背景が変わるよ'};
+const ITEM_DESC={ball:'練習で使うボール。カードのキャラが持つよ',boot:'足元をかっこよく',kit:'特別なデザインのユニフォーム',bg:'ホームの部屋のまわりと、選手カードの背景が変わるよ'};
 function shopView(){
   const C=SHOP[shopCat], coin=S.coin||0;
   const items=C.items.filter(x=>x.price>0);
