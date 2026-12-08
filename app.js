@@ -428,7 +428,7 @@ function dressed(s,over){
 }
 
 /* ===== アプリ内ダイアログ（ブラウザ標準の alert/confirm は使わない） ===== */
-const APP_VERSION='0.33.2';
+const APP_VERSION='0.33.5';
 function closeOv(){document.getElementById('ov').classList.remove('show')}
 function dialog({icon='',title,msg='',ok='OK',cancel=null,danger=false}){
   return new Promise(res=>{
@@ -1953,7 +1953,7 @@ let shopCat=0, wardCat=0;
 const ITEM_DESC={ball:'練習で使うボール。カードのキャラが持つよ',boot:'足元をかっこよく',kit:'特別なデザインのユニフォーム',bg:'ホームの部屋のまわりと、選手カードの背景が変わるよ'};
 function shopView(){
   const C=SHOP[shopCat], coin=S.coin||0;
-  const items=C.items.filter(x=>x.price>0);
+  const items=C.items.filter(x=>x.price>0).sort((a,b)=>a.price-b.price);   // 値段の安い順（同じ値段は今までの順）
   return `<div class="shop">
     <div class="shophead">
       <div class="awning"></div>
