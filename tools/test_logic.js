@@ -484,6 +484,18 @@ test('部屋の家具：レベルの節目で届き、部屋に飾られる', c 
   ok(v.includes('deco-10.webp') && v.includes('deco-9.webp'), '新しく届いたものを優先');
 });
 
+test('ショップ：どの種類も値段の安い順に並ぶ', c => {
+  run(c, newPlayer + 'wear(S);');
+  for (let i = 0; i < 4; i++) {
+    run(c, `shopCat=${i}`);
+    const h = run(c, 'shopView()');
+    const ids = [...h.matchAll(/data-buy="([^"]+)"/g)].map(m => m[1]);
+    const prices = ids.map(id => run(c, `SHOP[${i}].items.find(x=>x.id==='${id}').price`));
+    ok(prices.length > 0, '商品がある');
+    eq(prices, [...prices].sort((a, b) => a - b), run(c, `SHOP[${i}].name`) + 'が安い順');
+  }
+});
+
 nativeTests().then(() => {
   console.log(`\n結果：${pass} 件成功 / ${fail} 件失敗`);
   process.exit(fail ? 1 : 0);
